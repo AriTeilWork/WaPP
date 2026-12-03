@@ -1,25 +1,14 @@
-import React, { useState } from 'react';
+import React from 'react';
 
 const labels = { wind: 'Wind speed', humidity: 'Humidity' };
 
-const MetricIcon = ({ metric, decorative = false }) => {
-  const [unavailable, setUnavailable] = useState(false);
-
-  if (unavailable) {
-    return decorative ? null : (
-      <abbr className="metric-fallback" title={labels[metric]}>
-        {metric === 'wind' ? 'Wind' : 'RH'}
-      </abbr>
-    );
-  }
-
-  return (
-    <img
-      src={`https://img.icons8.com/ios/50/000000/${metric}.png`}
-      alt={decorative ? '' : labels[metric]}
-      onError={() => setUnavailable(true)}
-    />
-  );
-};
+const MetricIcon = ({ metric, decorative = false }) => (
+  <span
+    className={`metric-icon metric-icon--${metric}`}
+    role={decorative ? undefined : 'img'}
+    aria-label={decorative ? undefined : labels[metric]}
+    aria-hidden={decorative || undefined}
+  />
+);
 
 export default MetricIcon;

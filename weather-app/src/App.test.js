@@ -63,6 +63,8 @@ test('loads the default weather without a key and shows a three-hour forecast', 
   expect(screen.queryByText('14°C')).not.toBeInTheDocument();
   expect(screen.queryByText('16°C')).not.toBeInTheDocument();
   expect(screen.getAllByRole('img', { name: 'Clear sky' })).toHaveLength(40);
+  expect(screen.getAllByRole('img', { name: 'Wind speed' })).toHaveLength(40);
+  expect(screen.getAllByRole('img', { name: 'Humidity' })).toHaveLength(40);
 
   const [request] = requestedUrls();
   expect(global.fetch).toHaveBeenCalledTimes(1);

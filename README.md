@@ -7,7 +7,6 @@ I built WaPP for fun to see how a few APIs could fit together in a little React 
 - **Open-Meteo** provides weather data and city search without an API key for non-commercial use. [Forecast API](https://open-meteo.com/en/docs) · [Geocoding API](https://open-meteo.com/en/docs/geocoding-api)
 - **Nominatim** powers the place search inside the map. [Nominatim](https://nominatim.org/)
 - **OpenStreetMap** supplies the map tiles, which I display with Leaflet. [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)
-- **Icons8** supplies the wind and humidity icons. [Icons8](https://icons8.com/)
 
 ## Run locally
 

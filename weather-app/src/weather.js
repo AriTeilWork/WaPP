@@ -36,7 +36,11 @@ export async function findCity(name, signal) {
   if (!city) {
     return null;
   }
-  return { lat: city.latitude, lon: city.longitude, name: city.name };
+  return {
+    lat: city.latitude,
+    lon: city.longitude,
+    name: [city.name, city.country].filter(Boolean).join(', '),
+  };
 }
 
 export async function fetchWeather({ lat, lon }, signal) {

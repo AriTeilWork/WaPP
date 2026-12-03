@@ -16,12 +16,18 @@ const WeatherInfo = ({ weatherData, name }) => {
       <h1 className="temp">{formatReading(Math.round(temperature ?? NaN), '°C')}</h1>
       <div className="details">
         <div className="col">
-          <img src="https://img.icons8.com/ios/50/000000/humidity.png" alt="humidity icon" />
-          <p>{formatReading(humidity, '%')}</p>
+          <img src="https://img.icons8.com/ios/50/000000/humidity.png" alt="" />
+          <div>
+            <p className="metric-value">{formatReading(humidity, '%')}</p>
+            <p className="metric-label">Humidity</p>
+          </div>
         </div>
         <div className="col">
-          <img src="https://img.icons8.com/ios/50/000000/wind.png" alt="wind speed icon" />
-          <p>{formatReading(windSpeed, ' m/s')}</p>
+          <img src="https://img.icons8.com/ios/50/000000/wind.png" alt="" />
+          <div>
+            <p className="metric-value">{formatReading(windSpeed, ' m/s')}</p>
+            <p className="metric-label">Wind speed</p>
+          </div>
         </div>
       </div>
       <p>{description}</p>

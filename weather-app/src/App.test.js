@@ -55,6 +55,8 @@ test('loads the default weather without a key and shows a three-hour forecast', 
   render(<App />);
 
   expect(await screen.findByRole('heading', { name: 'London' })).toBeInTheDocument();
+  expect(screen.getByText('Humidity')).toBeInTheDocument();
+  expect(screen.getByText('Wind speed')).toBeInTheDocument();
   expect(screen.getByText('12°C')).toBeInTheDocument();
   expect(screen.getByText('15°C')).toBeInTheDocument();
   expect(screen.getByText('18°C')).toBeInTheDocument();
@@ -73,14 +75,14 @@ test('loads the default weather without a key and shows a three-hour forecast', 
 });
 
 test('resolves a city name before fetching its weather', async () => {
-  mockOpenMeteo([{ name: 'Helsinki', latitude: 60.1699, longitude: 24.9384 }]);
+  mockOpenMeteo([{ name: 'Helsinki', country: 'Finland', latitude: 60.1699, longitude: 24.9384 }]);
   render(<App />);
   await screen.findByRole('heading', { name: 'London' });
 
   fireEvent.change(screen.getByRole('textbox', { name: 'City name' }), { target: { value: 'Helsinki' } });
   fireEvent.click(screen.getByRole('button', { name: 'Search', exact: true }));
 
-  expect(await screen.findByRole('heading', { name: 'Helsinki' })).toBeInTheDocument();
+  expect(await screen.findByRole('heading', { name: 'Helsinki, Finland' })).toBeInTheDocument();
   const [, geocodingRequest, forecastRequest] = requestedUrls();
   expect(geocodingRequest.origin).toBe('https://geocoding-api.open-meteo.com');
   expect(geocodingRequest.searchParams.get('name')).toBe('Helsinki');

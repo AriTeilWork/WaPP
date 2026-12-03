@@ -5,11 +5,11 @@ const WeatherForecast = ({ forecastData }) => {
   if (!forecastData?.length) return null;
 
   return (
-    <div className="slider-container">
+    <section className="slider-container" aria-label="Five-day forecast in three-hour steps" tabIndex={0}>
       {forecastData.map(period => (
         <WeatherCard key={period.time} period={period} />
       ))}
-    </div>
+    </section>
   );
 };
 

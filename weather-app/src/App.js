@@ -14,6 +14,7 @@ const App = () => {
   const [locationStatus, setLocationStatus] = useState(null);
   const [weather, setWeather] = useState(null);
   const [weatherError, setWeatherError] = useState(null);
+  const [forecastView, setForecastView] = useState('cards');
   const locationRequest = useRef(0);
 
   const selectLocation = useCallback((selection) => {
@@ -96,7 +97,11 @@ const App = () => {
       ) : (
         <>
           <WeatherInfo weatherData={weather?.current} name={weather?.name} />
-          <WeatherForecast forecastData={weather?.forecast} />
+          <WeatherForecast
+            forecastData={weather?.forecast}
+            view={forecastView}
+            onViewChange={setForecastView}
+          />
         </>
       )}
       <footer className="weather-attribution">Weather data by <a href="https://open-meteo.com/">Open-Meteo</a></footer>

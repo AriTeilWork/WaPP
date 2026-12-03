@@ -1,5 +1,6 @@
 import React from 'react';
 import { describeWeather, formatReading } from '../weather';
+import MetricIcon from './MetricIcon';
 
 const WeatherCard = ({ period }) => {
   const { temperature, humidity, windSpeed, weatherCode, isDay } = period;
@@ -22,11 +23,11 @@ const WeatherCard = ({ period }) => {
       </div>
       <div className="additional-info">
         <div className="info-item">
-          <img src="https://img.icons8.com/ios/50/000000/wind.png" alt="Wind speed" />
+          <MetricIcon metric="wind" />
           <div className="info-text">{formatReading(windSpeed, ' m/s')}</div>
         </div>
         <div className="info-item">
-          <img src="https://img.icons8.com/ios/50/000000/humidity.png" alt="Humidity" />
+          <MetricIcon metric="humidity" />
           <div className="info-text">{formatReading(humidity, '%')}</div>
         </div>
       </div>

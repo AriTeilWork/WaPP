@@ -90,6 +90,30 @@ test('resolves a city name before fetching its weather', async () => {
   expect(forecastRequest.searchParams.get('longitude')).toBe('24.9384');
 });
 
+test('switches forecast layouts without requesting the weather again', async () => {
+  mockOpenMeteo();
+  render(<App />);
+
+  const cards = await screen.findByRole('button', { name: 'Cards' });
+  const list = screen.getByRole('button', { name: 'List' });
+  const forecast = screen.getByRole('region', { name: 'Five-day forecast in three-hour steps' });
+  const originalCards = screen.getAllByRole('img', { name: 'Clear sky' });
+  expect(cards).toHaveAttribute('aria-pressed', 'true');
+  expect(forecast).toHaveClass('slider-container');
+
+  fireEvent.click(list);
+
+  expect(list).toHaveAttribute('aria-pressed', 'true');
+  expect(forecast).toHaveClass('forecast-list');
+  expect(screen.getAllByRole('img', { name: 'Clear sky' })).toEqual(originalCards);
+
+  fireEvent.click(cards);
+
+  expect(cards).toHaveAttribute('aria-pressed', 'true');
+  expect(forecast).toHaveClass('slider-container');
+  expect(global.fetch).toHaveBeenCalledTimes(1);
+});
+
 test('requests device location on click and loads weather for those coordinates', async () => {
   mockOpenMeteo();
   const getCurrentPosition = jest.fn(success => {

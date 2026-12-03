@@ -1,9 +1,21 @@
 import React, { useEffect } from 'react';
 import { MapContainer, TileLayer, useMapEvents, Marker } from 'react-leaflet';
 import L from 'leaflet';
+import markerUrl from 'leaflet/dist/images/marker-icon.png';
+import markerRetinaUrl from 'leaflet/dist/images/marker-icon-2x.png';
+import markerShadowUrl from 'leaflet/dist/images/marker-shadow.png';
 import 'leaflet/dist/leaflet.css';
 import 'leaflet-control-geocoder/dist/Control.Geocoder.css';
 import 'leaflet-control-geocoder/dist/Control.Geocoder.js';
+
+const locationIcon = L.icon({
+  iconUrl: markerUrl,
+  iconRetinaUrl: markerRetinaUrl,
+  shadowUrl: markerShadowUrl,
+  iconSize: [25, 41],
+  iconAnchor: [12, 41],
+  shadowSize: [41, 41],
+});
 
 const MapInteractions = ({ lat, lon, onSelect }) => {
   const map = useMapEvents({
@@ -44,7 +56,7 @@ const MyMap = ({ position, onSelect }) => {
         attribution="&copy; <a href='https://www.openstreetmap.org/copyright'>OpenStreetMap</a> contributors"
       />
       <MapInteractions lat={lat} lon={lon} onSelect={onSelect} />
-      <Marker position={markerPosition} eventHandlers={{ click: () => onSelect({ ...position }) }} />
+      <Marker position={markerPosition} icon={locationIcon} eventHandlers={{ click: () => onSelect({ ...position }) }} />
     </MapContainer>
   );
 };

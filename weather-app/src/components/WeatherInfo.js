@@ -1,5 +1,6 @@
 import React from 'react';
 import { describeWeather, formatReading } from '../weather';
+import MetricIcon from './MetricIcon';
 
 const WeatherInfo = ({ weatherData, name }) => {
   if (!weatherData) {
@@ -16,14 +17,14 @@ const WeatherInfo = ({ weatherData, name }) => {
       <h1 className="temp">{formatReading(Math.round(temperature ?? NaN), '°C')}</h1>
       <div className="details">
         <div className="col">
-          <img src="https://img.icons8.com/ios/50/000000/humidity.png" alt="" />
+          <MetricIcon metric="humidity" decorative />
           <div>
             <p className="metric-value">{formatReading(humidity, '%')}</p>
             <p className="metric-label">Humidity</p>
           </div>
         </div>
         <div className="col">
-          <img src="https://img.icons8.com/ios/50/000000/wind.png" alt="" />
+          <MetricIcon metric="wind" decorative />
           <div>
             <p className="metric-value">{formatReading(windSpeed, ' m/s')}</p>
             <p className="metric-label">Wind speed</p>

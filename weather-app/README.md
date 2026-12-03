@@ -6,7 +6,7 @@ WaPP is a React weather dashboard. Search for a city to see its current weather 
 
 - Search for a city by name to see the city and country in the weather card. Select **Use my location** and allow browser location access to load your local weather.
 - View current conditions, temperature in °C, humidity in %, and wind speed in m/s.
-- Scroll through forecast cards showing the date, time, conditions, temperature, humidity, and wind speed. Forecast times follow your browser’s time zone.
+- Switch between **Cards** and **List** for the five-day forecast. Both show the date, time, conditions, temperature, humidity, and wind speed. Forecast times follow your browser’s time zone.
 - Pan and zoom the map, search for a place, or click a point. The marker follows the location whose weather you select.
 
 ## Run locally

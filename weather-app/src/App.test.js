@@ -2,22 +2,47 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import App from './App';
 
 const originalFetch = global.fetch;
-const originalApiKey = process.env.REACT_APP_OPENWEATHER_API_KEY;
 const originalGeolocation = Object.getOwnPropertyDescriptor(navigator, 'geolocation');
-
-const weatherFixture = {
-  main: { temp: 12, humidity: 72 },
-  weather: [{ description: 'clear sky', icon: '01d' }],
-  wind: { speed: 3 },
+const firstHour = 1735689600;
+const hours = Array.from({ length: 120 }, (_, index) => firstHour + index * 3600);
+const forecastFixture = {
+  current: {
+    time: firstHour + 900,
+    temperature_2m: 12,
+    relative_humidity_2m: 72,
+    wind_speed_10m: 3,
+    weather_code: 0,
+    is_day: 1,
+  },
+  hourly: {
+    time: hours,
+    temperature_2m: hours.map((_, index) => 14 + index),
+    relative_humidity_2m: hours.map(() => 72),
+    wind_speed_10m: hours.map(() => 3),
+    weather_code: hours.map(() => 0),
+    is_day: hours.map(() => 1),
+  },
 };
+
+function mockOpenMeteo(cities = []) {
+  global.fetch = jest.fn(async request => {
+    const { pathname } = new URL(request);
+    if (pathname === '/v1/search') {
+      return { ok: true, json: async () => ({ results: cities }) };
+    }
+    if (pathname === '/v1/forecast') {
+      return { ok: true, json: async () => forecastFixture };
+    }
+    throw new Error(`Unexpected request: ${pathname}`);
+  });
+}
+
+function requestedUrls() {
+  return global.fetch.mock.calls.map(([url]) => new URL(url));
+}
 
 afterEach(() => {
   global.fetch = originalFetch;
-  if (originalApiKey === undefined) {
-    delete process.env.REACT_APP_OPENWEATHER_API_KEY;
-  } else {
-    process.env.REACT_APP_OPENWEATHER_API_KEY = originalApiKey;
-  }
   if (originalGeolocation) {
     Object.defineProperty(navigator, 'geolocation', originalGeolocation);
   } else {
@@ -25,33 +50,46 @@ afterEach(() => {
   }
 });
 
-test('shows current weather and forecast for London on startup', async () => {
-  process.env.REACT_APP_OPENWEATHER_API_KEY = 'test-key';
-  const currentWeather = { ...weatherFixture, name: 'London' };
-  const forecastEntry = {
-    ...currentWeather,
-    dt: 1735689600,
-    main: { ...currentWeather.main, temp: 15 },
-  };
-  const responses = {
-    '/data/2.5/weather': currentWeather,
-    '/data/2.5/forecast': { list: [forecastEntry] },
-  };
-
-  global.fetch = jest.fn(async (request) => {
-    const { pathname } = new URL(request);
-    return { ok: pathname in responses, json: async () => responses[pathname] };
-  });
-
+test('loads the default weather without a key and shows a three-hour forecast', async () => {
+  mockOpenMeteo();
   render(<App />);
 
   expect(await screen.findByRole('heading', { name: 'London' })).toBeInTheDocument();
   expect(screen.getByText('12°C')).toBeInTheDocument();
-  expect(await screen.findByText('15°C')).toBeInTheDocument();
+  expect(screen.getByText('15°C')).toBeInTheDocument();
+  expect(screen.getByText('18°C')).toBeInTheDocument();
+  expect(screen.queryByText('14°C')).not.toBeInTheDocument();
+  expect(screen.queryByText('16°C')).not.toBeInTheDocument();
+  expect(screen.getAllByRole('img', { name: 'Clear sky' })).toHaveLength(40);
+
+  const [request] = requestedUrls();
+  expect(global.fetch).toHaveBeenCalledTimes(1);
+  expect(request.origin).toBe('https://api.open-meteo.com');
+  expect(request.searchParams.get('latitude')).toBe('51.505');
+  expect(request.searchParams.get('longitude')).toBe('-0.09');
+  expect(request.searchParams.get('wind_speed_unit')).toBe('ms');
+  expect(request.searchParams.has('apikey')).toBe(false);
+  expect(request.searchParams.has('appid')).toBe(false);
 });
 
-test('requests device location on click and loads weather and forecast for those coordinates', async () => {
-  process.env.REACT_APP_OPENWEATHER_API_KEY = 'test-key';
+test('resolves a city name before fetching its weather', async () => {
+  mockOpenMeteo([{ name: 'Helsinki', latitude: 60.1699, longitude: 24.9384 }]);
+  render(<App />);
+  await screen.findByRole('heading', { name: 'London' });
+
+  fireEvent.change(screen.getByRole('textbox', { name: 'City name' }), { target: { value: 'Helsinki' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Search', exact: true }));
+
+  expect(await screen.findByRole('heading', { name: 'Helsinki' })).toBeInTheDocument();
+  const [, geocodingRequest, forecastRequest] = requestedUrls();
+  expect(geocodingRequest.origin).toBe('https://geocoding-api.open-meteo.com');
+  expect(geocodingRequest.searchParams.get('name')).toBe('Helsinki');
+  expect(forecastRequest.searchParams.get('latitude')).toBe('60.1699');
+  expect(forecastRequest.searchParams.get('longitude')).toBe('24.9384');
+});
+
+test('requests device location on click and loads weather for those coordinates', async () => {
+  mockOpenMeteo();
   const getCurrentPosition = jest.fn(success => {
     success({ coords: { latitude: 60.1699, longitude: 24.9384 } });
   });
@@ -60,39 +98,28 @@ test('requests device location on click and loads weather and forecast for those
     value: { getCurrentPosition },
   });
 
-  global.fetch = jest.fn(async request => {
-    const url = new URL(request);
-    const currentWeather = {
-      ...weatherFixture,
-      name: url.searchParams.get('lat') === '60.1699' ? 'Helsinki' : 'London',
-    };
-    const body = url.pathname.endsWith('/forecast')
-      ? { list: [{ ...currentWeather, dt: 1735689600 }] }
-      : currentWeather;
-    return { ok: true, json: async () => body };
-  });
-
   render(<App />);
+  await screen.findByRole('heading', { name: 'London' });
 
   expect(getCurrentPosition).not.toHaveBeenCalled();
   fireEvent.click(screen.getByRole('button', { name: 'Use my location' }));
 
-  expect(await screen.findByRole('heading', { name: 'Helsinki' })).toBeInTheDocument();
-  const locationRequests = global.fetch.mock.calls
-    .map(([request]) => new URL(request))
-    .filter(url => url.searchParams.get('lat') === '60.1699' && url.searchParams.get('lon') === '24.9384');
-  expect(locationRequests.map(url => url.pathname)).toEqual([
-    '/data/2.5/weather',
-    '/data/2.5/forecast',
-  ]);
+  expect(await screen.findByRole('heading', { name: 'My location' })).toBeInTheDocument();
+  const [, request] = requestedUrls();
+  expect(global.fetch).toHaveBeenCalledTimes(2);
+  expect(request.pathname).toBe('/v1/forecast');
+  expect(request.searchParams.get('latitude')).toBe('60.1699');
+  expect(request.searchParams.get('longitude')).toBe('24.9384');
 });
 
-test('shows setup instructions without requesting weather when the API key is missing', () => {
-  delete process.env.REACT_APP_OPENWEATHER_API_KEY;
-  global.fetch = jest.fn();
-
+test('shows a message when no city matches the search', async () => {
+  mockOpenMeteo();
   render(<App />);
+  await screen.findByRole('heading', { name: 'London' });
 
-  expect(screen.getByRole('status')).toHaveTextContent('REACT_APP_OPENWEATHER_API_KEY');
-  expect(global.fetch).not.toHaveBeenCalled();
+  fireEvent.change(screen.getByRole('textbox', { name: 'City name' }), { target: { value: 'Unknown city' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Search', exact: true }));
+
+  expect(await screen.findByRole('status')).toHaveTextContent('City not found');
+  expect(requestedUrls().map(url => url.pathname)).toEqual(['/v1/forecast', '/v1/search']);
 });

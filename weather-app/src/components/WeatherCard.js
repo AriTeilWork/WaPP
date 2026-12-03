@@ -1,7 +1,10 @@
 import React from 'react';
+import { describeWeather, formatReading } from '../weather';
 
-const WeatherCard = ({ day }) => {
-  const dateObj = new Date(day.dt * 1000);
+const WeatherCard = ({ period }) => {
+  const { temperature, humidity, windSpeed, weatherCode, isDay } = period;
+  const { description, icon } = describeWeather(weatherCode, isDay);
+  const dateObj = new Date(period.time * 1000);
   const dayOfWeek = dateObj.toLocaleDateString('en-US', { weekday: 'long' });
   const date = dateObj.toLocaleDateString('en-US', { day: '2-digit', month: '2-digit', year: 'numeric' }).replace(/\//g, '.');
   const time = dateObj.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: false });
@@ -14,17 +17,17 @@ const WeatherCard = ({ day }) => {
         <div className="time">{time}</div>
       </div>
       <div className="temperature">
-        <img src={`https://openweathermap.org/img/w/${day.weather[0].icon}.png`} alt={day.weather[0].description} />
-        <div className="temp-details">{Math.round(day.main.temp)}°C</div>
+        <span className="forecast-icon" role="img" aria-label={description}>{icon}</span>
+        <div className="temp-details">{formatReading(Math.round(temperature ?? NaN), '°C')}</div>
       </div>
       <div className="additional-info">
         <div className="info-item">
-          <img src="https://openweathermap.org/img/wn/50d@2x.png" alt="Wind Speed" />
-          <div className="info-text">{day.wind.speed} m/s</div>
+          <img src="https://img.icons8.com/ios/50/000000/wind.png" alt="Wind speed" />
+          <div className="info-text">{formatReading(windSpeed, ' m/s')}</div>
         </div>
         <div className="info-item">
-          <img src="https://openweathermap.org/img/wn/09d@2x.png" alt="Humidity" />
-          <div className="info-text">{day.main.humidity}%</div>
+          <img src="https://img.icons8.com/ios/50/000000/humidity.png" alt="Humidity" />
+          <div className="info-text">{formatReading(humidity, '%')}</div>
         </div>
       </div>
     </div>

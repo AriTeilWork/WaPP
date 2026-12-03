@@ -17,12 +17,10 @@ You’ll need Node.js, npm, and an internet connection for weather data and map 
 git clone https://github.com/AriTeilWork/WaPP.git
 cd WaPP/weather-app
 npm ci
-cp .env.example .env.local
+npm start
 ```
 
-Set `REACT_APP_OPENWEATHER_API_KEY` in `.env.local`, run `npm start`, and open [http://localhost:3000](http://localhost:3000). [OpenWeather API keys](https://home.openweathermap.org/api_keys)
-
-Git ignores `.env.local`. The app uses the key in browser requests, so anyone using a deployed build that includes a key can see it.
+Open the app at [http://localhost:3000](http://localhost:3000). The app uses Open-Meteo's free API for non-commercial projects without an API key. [Open-Meteo terms](https://open-meteo.com/en/terms)
 
 ## Commands
 
@@ -33,16 +31,17 @@ Git ignores `.env.local`. The app uses the key in browser requests, so anyone us
 | `npm test` | Runs the Jest test suite in watch mode. |
 | `npm test -- --watch=false` | Runs all tests once. |
 
-The tests use mocked OpenWeather responses to check the default forecast, device-location lookup, and startup without an API key.
+The tests use mocked Open-Meteo responses to check the default forecast, city search, and device-location lookup.
 
 ## Tech stack and source layout
 
-The app uses React 18 and Create React App, Leaflet and React Leaflet for the map, OpenStreetMap for tiles, and Nominatim for the map’s place search. Weather data comes from two OpenWeather endpoints. [Current Weather API](https://openweathermap.org/api/current) · [5 Day / 3 Hour Forecast API](https://openweathermap.org/api/forecast5)
+The app uses React 18 and Create React App, Leaflet and React Leaflet for the map, OpenStreetMap for tiles, and Nominatim for the map’s place search. Open-Meteo provides current conditions and hourly forecasts, which the app displays in three-hour steps. It also resolves city names in the search bar. [Forecast API](https://open-meteo.com/en/docs) · [Geocoding API](https://open-meteo.com/en/docs/geocoding-api)
 
 | Path | Role |
 | --- | --- |
-| [`src/App.js`](src/App.js) | Manages the selected coordinates and fetches weather data. |
+| [`src/App.js`](src/App.js) | Manages the selected location and weather requests. |
+| [`src/weather.js`](src/weather.js) | Queries Open-Meteo and converts its responses for the weather UI. |
 | [`src/components/SearchBar.js`](src/components/SearchBar.js) | Handles city search. |
 | [`src/components/Map.js`](src/components/Map.js) | Sets up the map, tile layer, marker, and place search. |
 | [`src/components/WeatherInfo.js`](src/components/WeatherInfo.js) | Displays current conditions. |
-| [`src/components/WeatherForecast.js`](src/components/WeatherForecast.js) and [`WeatherCard.js`](src/components/WeatherCard.js) | Sort and render the forecast. |
+| [`src/components/WeatherForecast.js`](src/components/WeatherForecast.js) and [`WeatherCard.js`](src/components/WeatherCard.js) | Render three-hour forecast cards. |

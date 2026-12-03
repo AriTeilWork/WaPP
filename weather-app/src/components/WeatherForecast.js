@@ -2,14 +2,12 @@ import React from 'react';
 import WeatherCard from './WeatherCard';
 
 const WeatherForecast = ({ forecastData }) => {
-  if (!forecastData) return null;
-
-  const sortedData = [...forecastData.list].sort((a, b) => a.dt - b.dt);
+  if (!forecastData?.length) return null;
 
   return (
     <div className="slider-container">
-      {sortedData.map(day => (
-        <WeatherCard key={day.dt} day={day} />
+      {forecastData.map(period => (
+        <WeatherCard key={period.time} period={period} />
       ))}
     </div>
   );

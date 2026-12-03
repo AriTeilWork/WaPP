@@ -24,7 +24,7 @@ const MapInteractions = ({ lat, lon, onSelect }) => {
     const control = L.Control.geocoder({ geocoder, defaultMarkGeocode: false })
       .on('markgeocode', ({ geocode }) => {
         map.fitBounds(geocode.bbox, { animate: false });
-        onSelect({ lat: geocode.center.lat, lon: geocode.center.lng });
+        onSelect({ lat: geocode.center.lat, lon: geocode.center.lng, name: geocode.name });
       })
       .addTo(map);
     return () => control.remove();
@@ -44,7 +44,7 @@ const MyMap = ({ position, onSelect }) => {
         attribution="&copy; <a href='https://www.openstreetmap.org/copyright'>OpenStreetMap</a> contributors"
       />
       <MapInteractions lat={lat} lon={lon} onSelect={onSelect} />
-      <Marker position={markerPosition} eventHandlers={{ click: () => onSelect({ lat, lon }) }} />
+      <Marker position={markerPosition} eventHandlers={{ click: () => onSelect({ ...position }) }} />
     </MapContainer>
   );
 };

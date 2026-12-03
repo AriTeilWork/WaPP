@@ -71,9 +71,12 @@ body {
   margin-bottom: 20px;
 }
 
-.weather img.weather-icon {
+.weather-icon {
+  display: inline-grid;
+  place-items: center;
   width: 100px;
   height: 100px;
+  font-size: 64px;
 }
 
 .weather h1.temp {
@@ -135,9 +138,12 @@ body {
   margin-top: 10px;
 }
 
-.weather-card .temperature img {
+.weather-card .forecast-icon {
+  display: inline-grid;
+  place-items: center;
   width: 50px;
   height: 50px;
+  font-size: 32px;
 }
 
 .weather-card .temperature .temp-details {
@@ -164,4 +170,14 @@ body {
 
 .weather-card .additional-info .info-item .info-text {
   font-size: 12px;
+}
+
+.weather-attribution {
+  margin-top: 12px;
+  font-size: 13px;
+  text-align: center;
+}
+
+.weather-attribution a {
+  color: inherit;
 }

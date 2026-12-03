@@ -1,70 +1,49 @@
-# Getting Started with Create React App
+# WaPP Weather App
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+WaPP is a React weather dashboard. Search for a city to see its current weather and a five-day forecast in three-hour intervals. The app opens on London and includes an interactive OpenStreetMap map.
 
-## Available Scripts
+## Features
 
-In the project directory, you can run:
+- Search for a city by name using the **Search** button above the map.
+- View current conditions, temperature in °C, humidity in %, and wind speed in m/s.
+- Scroll through forecast cards showing the date, time, conditions, temperature, humidity, and wind speed. Forecast times follow your browser’s time zone.
+- Explore the map by panning, zooming, or using its place search.
 
-### `npm start`
+Use the city search above the map to update weather data. Clicking the map recenters it. Weather lookup from map clicks currently fails because Leaflet provides `lng` and the app reads `lon`.
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+## Run locally
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+You’ll need Node.js, npm, and an internet connection for weather data and map tiles. The steps below were verified with Node.js 24 and npm 11.
 
-### `npm test`
+```bash
+git clone https://github.com/AriTeilWork/WaPP.git
+cd WaPP/weather-app
+npm ci
+npm start
+```
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+Open the app at [http://localhost:3000](http://localhost:3000).
 
-### `npm run build`
+Weather data requires an active OpenWeather API key. The app reads it from `apiKey` in `src/App.js` and sends it from the browser with each weather request. If the API returns `401`, replace the value locally with an active key from your account. [OpenWeather API keys](https://home.openweathermap.org/api_keys)
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+## Commands
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+| Command | What it does |
+| --- | --- |
+| `npm start` | Starts the development server. |
+| `npm run build` | Creates the production build in `build/`. |
+| `npm test` | Runs the Jest test suite in watch mode. |
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+The current test suite stops at the `react-leaflet` import because the Jest configuration cannot load its ES modules.
 
-### `npm run eject`
+## Tech stack and source layout
 
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
+The app uses React 18 and Create React App, Leaflet and React Leaflet for the map, OpenStreetMap for tiles, and Nominatim for the map’s place search. Weather data comes from two OpenWeather endpoints. [Current Weather API](https://openweathermap.org/api/current) · [5 Day / 3 Hour Forecast API](https://openweathermap.org/api/forecast5)
 
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
-
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
-
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
-
-## Learn More
-
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
-
-To learn React, check out the [React documentation](https://reactjs.org/).
-
-### Code Splitting
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
-
-### Analyzing the Bundle Size
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
-
-### Making a Progressive Web App
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
-
-### Advanced Configuration
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
-
-### Deployment
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
-
-### `npm run build` fails to minify
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+| Path | Role |
+| --- | --- |
+| [`src/App.js`](src/App.js) | Manages the selected coordinates and fetches weather data. |
+| [`src/components/SearchBar.js`](src/components/SearchBar.js) | Handles city search. |
+| [`src/components/Map.js`](src/components/Map.js) | Sets up the map, tile layer, marker, and place search. |
+| [`src/components/WeatherInfo.js`](src/components/WeatherInfo.js) | Displays current conditions. |
+| [`src/components/WeatherForecast.js`](src/components/WeatherForecast.js) and [`WeatherCard.js`](src/components/WeatherCard.js) | Sort and render the forecast. |

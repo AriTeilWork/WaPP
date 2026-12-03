@@ -1,6 +1,8 @@
 # WaPP
 
-I built WaPP for fun to see how a few APIs could fit together in a little React weather app. Search for a city, click a spot on the map, or use your device location to see the current weather and a five-day forecast in three-hour steps.
+Hey friends! WaPP is one of dozens of little projects I built for fun. I couldn't resist bringing it back to life and tidying it up a bit. Feel free to use it as a learning example of how to integrate several APIs in a React app.
+
+Search for a city, click a spot on the map, or use your device location to see the current weather and a five-day forecast in three-hour steps.
 
 ## APIs and services I used
 

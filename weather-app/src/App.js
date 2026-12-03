@@ -3,7 +3,7 @@ import SearchBar from './components/SearchBar';
 import WeatherInfo from './components/WeatherInfo';
 import WeatherForecast from './components/WeatherForecast';
 import MyMap from './components/Map';
-import { fetchWeather, findCity } from './weather';
+import { fetchWeather, findCity, findPlaceAt } from './weather';
 import './App.css';
 
 const initialLocation = { lat: 51.505, lon: -0.09, name: 'London' };
@@ -65,12 +65,23 @@ const App = () => {
           return;
         }
 
+        const placeRequest = position.name ? null : findPlaceAt(position, signal).catch(() => null);
         const data = await fetchWeather(position, signal);
-        if (!signal.aborted) {
-          const name = position.name ?? `${position.lat.toFixed(2)}°, ${position.lon.toFixed(2)}°`;
-          setWeather({ ...data, name });
-          if (location.q) {
-            setMapPosition(position);
+        if (signal.aborted) {
+          return;
+        }
+
+        const name = position.name ?? `${position.lat.toFixed(2)}°, ${position.lon.toFixed(2)}°`;
+        setWeather({ ...data, name });
+        if (location.q) {
+          setMapPosition(position);
+        }
+
+        if (placeRequest) {
+          const place = await placeRequest;
+          if (place && !signal.aborted) {
+            setWeather({ ...data, name: place });
+            setMapPosition({ ...position, name: place });
           }
         }
       } catch {

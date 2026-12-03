@@ -21,7 +21,7 @@ async function fetchJson(url, params, signal) {
   const query = new URLSearchParams(params);
   const response = await fetch(`${url}?${query}`, { signal });
   if (!response.ok) {
-    throw new Error(`Open-Meteo request failed (${response.status})`);
+    throw new Error(`Request failed (${response.status})`);
   }
   return response.json();
 }
@@ -41,6 +41,22 @@ export async function findCity(name, signal) {
     lon: city.longitude,
     name: [city.name, city.country].filter(Boolean).join(', '),
   };
+}
+
+export async function findPlaceAt({ lat, lon }, signal) {
+  const { address } = await fetchJson('https://nominatim.openstreetmap.org/reverse', {
+    lat,
+    lon,
+    format: 'jsonv2',
+    zoom: 13,
+    addressdetails: 1,
+  }, signal);
+  if (!address) {
+    return null;
+  }
+
+  const place = address.city || address.town || address.village || address.municipality || address.hamlet;
+  return place ? [place, address.country_code?.toUpperCase()].filter(Boolean).join(', ') : null;
 }
 
 export async function fetchWeather({ lat, lon }, signal) {

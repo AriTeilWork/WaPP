@@ -24,7 +24,7 @@ const forecastFixture = {
   },
 };
 
-function mockOpenMeteo(cities = []) {
+function mockOpenMeteo(cities = [], address) {
   global.fetch = jest.fn(async request => {
     const { pathname } = new URL(request);
     if (pathname === '/v1/search') {
@@ -32,6 +32,9 @@ function mockOpenMeteo(cities = []) {
     }
     if (pathname === '/v1/forecast') {
       return { ok: true, json: async () => forecastFixture };
+    }
+    if (pathname === '/reverse') {
+      return { ok: true, json: async () => ({ address }) };
     }
     throw new Error(`Unexpected request: ${pathname}`);
   });
@@ -90,6 +93,21 @@ test('resolves a city name before fetching its weather', async () => {
   expect(geocodingRequest.searchParams.get('name')).toBe('Helsinki');
   expect(forecastRequest.searchParams.get('latitude')).toBe('60.1699');
   expect(forecastRequest.searchParams.get('longitude')).toBe('24.9384');
+});
+
+test('shows the city and country code for the coordinates selected on the map', async () => {
+  mockOpenMeteo([], { city: 'Maalahti', country_code: 'fi' });
+  const { container } = render(<App />);
+  await screen.findByRole('heading', { name: 'London' });
+
+  fireEvent.click(container.querySelector('.leaflet-container'), { clientX: 20, clientY: 20 });
+
+  expect(await screen.findByRole('heading', { name: 'Maalahti, FI' })).toBeInTheDocument();
+  const [, placeRequest, forecastRequest] = requestedUrls();
+  expect(placeRequest.origin).toBe('https://nominatim.openstreetmap.org');
+  expect(placeRequest.pathname).toBe('/reverse');
+  expect(placeRequest.searchParams.get('lat')).toBe(forecastRequest.searchParams.get('latitude'));
+  expect(placeRequest.searchParams.get('lon')).toBe(forecastRequest.searchParams.get('longitude'));
 });
 
 test('switches forecast layouts without requesting the weather again', async () => {

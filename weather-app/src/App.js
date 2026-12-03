@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import SearchBar from './components/SearchBar';
 import WeatherInfo from './components/WeatherInfo';
 import WeatherForecast from './components/WeatherForecast';
@@ -18,9 +18,44 @@ async function fetchWeather(endpoint, location, apiKey, signal) {
 
 const App = () => {
   const [location, setLocation] = useState(initialLocation);
+  const [mapPosition, setMapPosition] = useState(initialLocation);
+  const [locationStatus, setLocationStatus] = useState(null);
   const [weather, setWeather] = useState(null);
   const [hasError, setHasError] = useState(false);
+  const locationRequest = useRef(0);
   const apiKey = process.env.REACT_APP_OPENWEATHER_API_KEY?.trim();
+
+  const selectLocation = useCallback((selection) => {
+    locationRequest.current += 1;
+    setLocationStatus(null);
+    setLocation(selection);
+    if (!selection.q) {
+      setMapPosition(selection);
+    }
+  }, []);
+
+  function locateDevice() {
+    if (!navigator.geolocation) {
+      setLocationStatus('error');
+      return;
+    }
+
+    const request = ++locationRequest.current;
+    setLocationStatus('pending');
+    navigator.geolocation.getCurrentPosition(
+      ({ coords }) => {
+        if (request === locationRequest.current) {
+          selectLocation({ lat: coords.latitude, lon: coords.longitude });
+        }
+      },
+      () => {
+        if (request === locationRequest.current) {
+          setLocationStatus('error');
+        }
+      },
+      { timeout: 10000, maximumAge: 60000 }
+    );
+  }
 
   useEffect(() => {
     if (!apiKey) {
@@ -39,6 +74,9 @@ const App = () => {
         const [current, forecast] = await Promise.all([currentRequest, forecastRequest]);
         if (!signal.aborted) {
           setWeather({ current, forecast });
+          if (location.q) {
+            setMapPosition(forecastLocation);
+          }
         }
       } catch {
         if (!signal.aborted) {
@@ -60,8 +98,12 @@ const App = () => {
 
   return (
     <div className="cards">
-      <SearchBar onSearch={city => setLocation({ q: city })} />
-      <MyMap setCoords={setLocation} />
+      <SearchBar
+        onSearch={city => selectLocation({ q: city })}
+        onLocate={locateDevice}
+        locationStatus={locationStatus}
+      />
+      <MyMap position={mapPosition} onSelect={selectLocation} />
       {status ? (
         <p className="weather" role="status">{status}</p>
       ) : (

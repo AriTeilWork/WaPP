@@ -4,10 +4,10 @@ WaPP is a React weather dashboard. Search for a city to see its current weather 
 
 ## Features
 
-- Search for a city by name using the **Search** button above the map.
+- Search for a city by name, or select **Use my location** and allow browser location access to load your local weather.
 - View current conditions, temperature in °C, humidity in %, and wind speed in m/s.
 - Scroll through forecast cards showing the date, time, conditions, temperature, humidity, and wind speed. Forecast times follow your browser’s time zone.
-- Explore the map by panning, zooming, or using its place search. Click a point to move the marker and load the weather and forecast for that location.
+- Pan and zoom the map, search for a place, or click a point. The marker follows the location whose weather you select.
 
 ## Run locally
 
@@ -33,7 +33,7 @@ Git ignores `.env.local`. The app uses the key in browser requests, so anyone us
 | `npm test` | Runs the Jest test suite in watch mode. |
 | `npm test -- --watch=false` | Runs all tests once. |
 
-The test suite checks that the app displays current weather and a forecast for London on startup using mocked OpenWeather responses.
+The tests use mocked OpenWeather responses to check the default forecast, device-location lookup, and startup without an API key.
 
 ## Tech stack and source layout
 

@@ -23,7 +23,8 @@ body {
 /* Search Bar */
 .search {
   display: flex;
-  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
   background: linear-gradient(135deg, #FFC371, #FF5F6D);
   padding: 10px 15px;
   border-radius: 20px;
@@ -31,7 +32,8 @@ body {
 }
 
 .search input {
-  flex: 1;
+  flex: 1 1 12rem;
+  min-width: 0;
   border: none;
   padding: 10px;
   border-radius: 10px;
@@ -42,7 +44,6 @@ body {
   background: #FF5F6D;
   border: none;
   padding: 10px 15px;
-  margin-left: 10px;
   border-radius: 10px;
   color: white;
   cursor: pointer;
@@ -51,6 +52,14 @@ body {
 
 .search button:hover {
   background: #FF2E63;
+}
+
+.search button:disabled {
+  cursor: wait;
+}
+
+.location-status {
+  flex-basis: 100%;
 }
 
 /* Weather Info */

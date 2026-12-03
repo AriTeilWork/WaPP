@@ -31,8 +31,9 @@ Weather data requires an active OpenWeather API key. The app reads it from `apiK
 | `npm start` | Starts the development server. |
 | `npm run build` | Creates the production build in `build/`. |
 | `npm test` | Runs the Jest test suite in watch mode. |
+| `npm test -- --watch=false` | Runs all tests once. |
 
-The current test suite stops at the `react-leaflet` import because the Jest configuration cannot load its ES modules.
+The test suite checks that the app displays current weather and a forecast for London on startup using mocked OpenWeather responses.
 
 ## Tech stack and source layout
 

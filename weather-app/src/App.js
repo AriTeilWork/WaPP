@@ -5,62 +5,71 @@ import WeatherForecast from './components/WeatherForecast';
 import MyMap from './components/Map';
 import './App.css';
 
-const App = () => {
-  const [weatherData, setWeatherData] = useState(null);
-  const [forecastData, setForecastData] = useState(null);
-  const [coords, setCoords] = useState({ lat: 51.505, lon: -0.09 });
+const initialLocation = { lat: 51.505, lon: -0.09 };
 
-  const apiKey = '36aa82a0a89fb8e313e0af79be98237c';
+async function fetchWeather(endpoint, location, apiKey, signal) {
+  const query = new URLSearchParams({ ...location, units: 'metric', appid: apiKey });
+  const response = await fetch(`https://api.openweathermap.org/data/2.5/${endpoint}?${query}`, { signal });
+  if (!response.ok) {
+    throw new Error(`OpenWeather request failed (${response.status})`);
+  }
+  return response.json();
+}
+
+const App = () => {
+  const [location, setLocation] = useState(initialLocation);
+  const [weather, setWeather] = useState(null);
+  const [hasError, setHasError] = useState(false);
+  const apiKey = process.env.REACT_APP_OPENWEATHER_API_KEY?.trim();
 
   useEffect(() => {
-    if (coords) {
-      getWeatherByCoords(coords.lat, coords.lon);
-      getWeeklyForecast(coords.lat, coords.lon);
+    if (!apiKey) {
+      return;
     }
-  }, [coords]);
 
-  const getWeatherByCoords = async (lat, lon) => {
-    const apiUrl = `https://api.openweathermap.org/data/2.5/weather?units=metric&lat=${lat}&lon=${lon}&appid=${apiKey}`;
-    try {
-      const response = await fetch(apiUrl);
-      const data = await response.json();
-      setWeatherData(data);
-    } catch (error) {
-      console.error('Error fetching data:', error);
-    }
-  };
+    const controller = new AbortController();
+    const { signal } = controller;
+    setHasError(false);
 
-  const getWeeklyForecast = async (lat, lon) => {
-    const forecastUrl = `https://api.openweathermap.org/data/2.5/forecast?units=metric&lat=${lat}&lon=${lon}&appid=${apiKey}`;
-    try {
-      const response = await fetch(forecastUrl);
-      const data = await response.json();
-      setForecastData(data);
-    } catch (error) {
-      console.error('Error fetching data:', error);
+    async function loadWeather() {
+      try {
+        const currentRequest = fetchWeather('weather', location, apiKey, signal);
+        const forecastLocation = location.q ? (await currentRequest).coord : location;
+        const forecastRequest = fetchWeather('forecast', forecastLocation, apiKey, signal);
+        const [current, forecast] = await Promise.all([currentRequest, forecastRequest]);
+        if (!signal.aborted) {
+          setWeather({ current, forecast });
+        }
+      } catch {
+        if (!signal.aborted) {
+          setHasError(true);
+        }
+      }
     }
-  };
 
-  const getWeatherByCity = async (city) => {
-    const apiUrl = `https://api.openweathermap.org/data/2.5/weather?units=metric&q=${encodeURIComponent(city)}&appid=${apiKey}`;
-    try {
-      const response = await fetch(apiUrl);
-      const data = await response.json();
-      setWeatherData(data);
-      setCoords({ lat: data.coord.lat, lon: data.coord.lon });
-    } catch (error) {
-      console.error('Error fetching data:', error);
-    }
-  };
+    loadWeather();
+    return () => controller.abort();
+  }, [apiKey, location]);
+
+  let status;
+  if (!apiKey) {
+    status = 'Set REACT_APP_OPENWEATHER_API_KEY in .env.local to load weather.';
+  } else if (hasError) {
+    status = 'Could not load weather for this location.';
+  }
 
   return (
     <div className="cards">
-      <div className="sticky">
-        <SearchBar onSearch={getWeatherByCity} />
-      </div>
-      <MyMap setCoords={setCoords} />
-      <WeatherInfo weatherData={weatherData} />
-      <WeatherForecast forecastData={forecastData} />
+      <SearchBar onSearch={city => setLocation({ q: city })} />
+      <MyMap setCoords={setLocation} />
+      {status ? (
+        <p className="weather" role="status">{status}</p>
+      ) : (
+        <>
+          <WeatherInfo weatherData={weather?.current} />
+          <WeatherForecast forecastData={weather?.forecast} />
+        </>
+      )}
     </div>
   );
 };

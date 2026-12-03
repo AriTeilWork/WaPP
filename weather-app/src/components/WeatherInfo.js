@@ -13,7 +13,7 @@ const WeatherInfo = ({ weatherData }) => {
   } = weatherData;
 
   const weatherDescription = weather[0].description;
-  const weatherIcon = `http://openweathermap.org/img/wn/${weather[0].icon}@2x.png`;
+  const weatherIcon = `https://openweathermap.org/img/wn/${weather[0].icon}@2x.png`;
 
   return (
     <div className="weather">

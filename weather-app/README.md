@@ -17,12 +17,12 @@ You’ll need Node.js, npm, and an internet connection for weather data and map 
 git clone https://github.com/AriTeilWork/WaPP.git
 cd WaPP/weather-app
 npm ci
-npm start
+cp .env.example .env.local
 ```
 
-Open the app at [http://localhost:3000](http://localhost:3000).
+Set `REACT_APP_OPENWEATHER_API_KEY` in `.env.local`, run `npm start`, and open [http://localhost:3000](http://localhost:3000). [OpenWeather API keys](https://home.openweathermap.org/api_keys)
 
-Weather data requires an active OpenWeather API key. The app reads it from `apiKey` in `src/App.js` and sends it from the browser with each weather request. If the API returns `401`, replace the value locally with an active key from your account. [OpenWeather API keys](https://home.openweathermap.org/api_keys)
+Git ignores `.env.local`. The app uses the key in browser requests, so anyone using a deployed build that includes a key can see it.
 
 ## Commands
 

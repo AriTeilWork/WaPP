@@ -1,11 +1,13 @@
 import React, { useEffect } from 'react';
-import { MapContainer, TileLayer, useMapEvents, Marker, Popup } from 'react-leaflet';
+import { MapContainer, TileLayer, useMapEvents, Marker } from 'react-leaflet';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import 'leaflet-control-geocoder/dist/Control.Geocoder.css';
 import 'leaflet-control-geocoder/dist/Control.Geocoder.js';
 
-const Map = ({ onMapClick }) => {
+const initialPosition = [51.505, -0.09];
+
+const MapInteractions = ({ onMapClick }) => {
   const map = useMapEvents({
     click(event) {
       onMapClick(event);
@@ -15,14 +17,15 @@ const Map = ({ onMapClick }) => {
 
   useEffect(() => {
     const geocoder = L.Control.Geocoder.nominatim();
-    L.Control.geocoder({ geocoder }).addTo(map);
+    const control = L.Control.geocoder({ geocoder }).addTo(map);
+    return () => control.remove();
   }, [map]);
 
   return null;
 };
 
 const MyMap = ({ setCoords }) => {
-  const [markerPosition, setMarkerPosition] = React.useState([51.505, -0.09]);
+  const [markerPosition, setMarkerPosition] = React.useState(initialPosition);
 
   const handleMapClick = ({ latlng: { lat, lng } }) => {
     setMarkerPosition([lat, lng]);
@@ -30,17 +33,13 @@ const MyMap = ({ setCoords }) => {
   };
 
   return (
-    <MapContainer center={[51.505, -0.09]} zoom={13} style={{ height: '450px', width: '100%', borderRadius: '20px' }}>
+    <MapContainer center={initialPosition} zoom={13} style={{ height: '450px', width: '100%', borderRadius: '20px' }}>
       <TileLayer
         url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
         attribution="&copy; <a href='https://www.openstreetmap.org/copyright'>OpenStreetMap</a> contributors"
       />
-      <Map onMapClick={handleMapClick} />
-      <Marker position={markerPosition} eventHandlers={{ click: handleMapClick }}>
-        <Popup>
-          A pretty CSS3 popup. <br /> Easily customizable.
-        </Popup>
-      </Marker>
+      <MapInteractions onMapClick={handleMapClick} />
+      <Marker position={markerPosition} eventHandlers={{ click: handleMapClick }} />
     </MapContainer>
   );
 };

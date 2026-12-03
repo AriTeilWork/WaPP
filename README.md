@@ -16,10 +16,10 @@ From the repository root, run the following with Node.js and npm installed.
 ```bash
 cd weather-app
 npm ci
-npm start
+cp .env.example .env.local
 ```
 
-Open the app at [http://localhost:3000](http://localhost:3000). Live forecasts require an active OpenWeather API key. [App setup and commands](weather-app/README.md)
+Set `REACT_APP_OPENWEATHER_API_KEY` in `.env.local`, run `npm start`, and open [http://localhost:3000](http://localhost:3000). [App setup and commands](weather-app/README.md)
 
 ## License
 
